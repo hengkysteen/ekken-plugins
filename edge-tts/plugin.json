@@ -11,7 +11,7 @@
     "node": {
       "type": "edge_tts",
       "version": "1.0.0",
-      "platforms": ["darwin"],
+      "platforms": ["darwin", "linux", "windows"],
       "label": "Edge TTS",
       "description": "Synthesize natural speech using Microsoft Edge Neural TTS.",
       "icon": "https://www.svgrepo.com/show/349349/edge.svg",
