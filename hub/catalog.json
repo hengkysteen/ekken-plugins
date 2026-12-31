@@ -1,5 +1,57 @@
 {
     "schema_version": "1.0",
     "message": "",
-    "plugins": []
+    "plugins": [
+        {
+            "id": "edge_tts",
+            "name": "Edge TTS",
+            "kind": "node",
+            "version": "1.0.0",
+            "description": "Synthesize natural speech using Microsoft Edge Neural TTS with optional word-level timings.",
+            "kind_meta": {
+                "icon": "https://www.svgrepo.com/show/349349/edge.svg",
+                "tags": [
+                    "Audio",
+                    "AI"
+                ],
+                "actions": [
+                    {
+                        "type": "synthesize",
+                        "description": "Convert text to speech (.mp3 or .wav)."
+                    }
+                ]
+            },
+            "repo": {
+                "url": "https://github.com/hengkysteen/ekken-plugins/tree/main/edge-tts",
+                "about": "https://github.com/hengkysteen/ekken-plugins/blob/main/edge-tts/README.md",
+                "author": "hengkysteen"
+            },
+            "artifacts": [
+                {
+                    "os": "darwin",
+                    "arch": "arm64",
+                    "download_url": "https://github.com/hengkysteen/ekken-plugins/releases/download/plugins/edge_tts-darwin-arm64.zip",
+                    "checksum": "sha256:6aad8c10e05a8f2a5e7de627677ca603e6021c745f140a0a48d85dec3721a352"
+                },
+                {
+                    "os": "darwin",
+                    "arch": "amd64",
+                    "download_url": "https://github.com/hengkysteen/ekken-plugins/releases/download/plugins/edge_tts-darwin-amd64.zip",
+                    "checksum": "sha256:10f5d4b932acf637780344091596a0a4b0b7672954d35abe9a198d0b1273ad4d"
+                },
+                {
+                    "os": "linux",
+                    "arch": "amd64",
+                    "download_url": "https://github.com/hengkysteen/ekken-plugins/releases/download/plugins/edge_tts-linux-amd64.zip",
+                    "checksum": "sha256:67ea8f34662b762bcd0200e1a8b4b8892280b3aa4b0d859cd6e80e5374ccb181"
+                },
+                {
+                    "os": "windows",
+                    "arch": "amd64",
+                    "download_url": "https://github.com/hengkysteen/ekken-plugins/releases/download/plugins/edge_tts-windows-amd64.zip",
+                    "checksum": "sha256:702a46055fe6ca67ae90f3dc4803cd5cf86c9734cd2bf702cab27ec4f36a61af"
+                }
+            ]
+        }
+    ]
 }
