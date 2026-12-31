@@ -1,0 +1,225 @@
+{
+  "hub": {
+    "description": "Synthesize natural speech using Microsoft Edge Neural TTS with optional word-level timings."
+  },
+  "source": "hub",
+  "kind": "node",
+  "spec": {
+    "runner": {
+      "command": "./app"
+    },
+    "node": {
+      "type": "edge_tts",
+      "version": "1.0.0",
+      "platforms": ["darwin"],
+      "label": "Edge TTS",
+      "description": "Synthesize natural speech using Microsoft Edge Neural TTS.",
+      "icon": "https://www.svgrepo.com/show/349349/edge.svg",
+      "tags": ["Audio", "AI"],
+      "default_action": "synthesize",
+      "actions": [
+        {
+          "type": "synthesize",
+          "label": "Synthesize Speech",
+          "description": "Convert text to speech (.mp3 or .wav).",
+          "has_response": true,
+          "response_type": {
+            "mime": "application/json",
+            "charset": "utf-8"
+          },
+          "fields": [
+            {
+              "key": "text",
+              "type": "string",
+              "required": true,
+              "label": "Text"
+            },
+            {
+              "key": "voice",
+              "type": "string",
+              "required": false,
+              "default": "en-US-AriaNeural",
+              "label": "Voice",
+              "options": [
+                { "label": "English (US) - Aria (Female)", "value": "en-US-AriaNeural" },
+                { "label": "English (US) - Guy (Male)", "value": "en-US-GuyNeural" },
+                { "label": "English (US) - Jenny (Female)", "value": "en-US-JennyNeural" },
+                { "label": "English (US) - Andrew (Male)", "value": "en-US-AndrewNeural" },
+                { "label": "English (UK) - Sonia (Female)", "value": "en-GB-SoniaNeural" },
+                { "label": "English (UK) - Ryan (Male)", "value": "en-GB-RyanNeural" },
+                { "label": "English (AU) - Natasha (Female)", "value": "en-AU-NatashaNeural" },
+                { "label": "Indonesian - Gadis (Female)", "value": "id-ID-GadisNeural" },
+                { "label": "Indonesian - Ardi (Male)", "value": "id-ID-ArdiNeural" },
+                { "label": "Japanese - Nanami (Female)", "value": "ja-JP-NanamiNeural" },
+                { "label": "Japanese - Keita (Male)", "value": "ja-JP-KeitaNeural" },
+                { "label": "Korean - SunHi (Female)", "value": "ko-KR-SunHiNeural" },
+                { "label": "Chinese (Mandarin) - Xiaoxiao (Female)", "value": "zh-CN-XiaoxiaoNeural" },
+                { "label": "Chinese (Mandarin) - Yunxi (Male)", "value": "zh-CN-YunxiNeural" },
+                { "label": "Spanish (ES) - Elvira (Female)", "value": "es-ES-ElviraNeural" },
+                { "label": "French (FR) - Denise (Female)", "value": "fr-FR-DeniseNeural" },
+                { "label": "German (DE) - Katja (Female)", "value": "de-DE-KatjaNeural" },
+                { "label": "Portuguese (BR) - Francisca (Female)", "value": "pt-BR-FranciscaNeural" },
+                { "label": "Arabic (SA) - Zariyah (Female)", "value": "ar-SA-ZariyahNeural" },
+                { "label": "Hindi (IN) - Swara (Female)", "value": "hi-IN-SwaraNeural" },
+                { "label": "Custom Voice...", "value": "custom" }
+              ]
+            },
+            {
+              "key": "custom_voice",
+              "type": "string",
+              "required": false,
+              "default": "",
+              "label": "Custom Voice ShortName"
+            },
+            {
+              "key": "output_path",
+              "type": "string",
+              "required": true,
+              "label": "Output Path"
+            },
+            {
+              "key": "speed",
+              "type": "number",
+              "required": false,
+              "default": 0.95,
+              "label": "Speed"
+            },
+            {
+              "key": "pitch",
+              "type": "number",
+              "required": false,
+              "default": 0,
+              "label": "Pitch (Hz)"
+            },
+            {
+              "key": "volume",
+              "type": "number",
+              "required": false,
+              "default": 0,
+              "label": "Volume (%)"
+            },
+            {
+              "key": "save_timings",
+              "type": "boolean",
+              "required": false,
+              "default": false,
+              "label": "Save Word Timings"
+            },
+            {
+              "key": "client_token",
+              "type": "string",
+              "required": false,
+              "default": "",
+              "label": "Client Token (Optional)"
+            }
+          ],
+          "auto_layout": [
+            [
+              {
+                "key": "text",
+                "component": "textarea",
+                "flex": 24,
+                "options": {
+                  "rows": 4,
+                  "placeholder": "Enter text to synthesize or {{variable}}"
+                }
+              }
+            ],
+            [
+              {
+                "key": "voice",
+                "component": "select",
+                "flex": 12,
+                "options": {
+                  "filterable": true,
+                  "helper": "20 popular voices or choose Custom.",
+                  "helper_link": {
+                    "label": "Browse all voices ↗",
+                    "url": "https://speech.platform.bing.com/consumer/speech/synthesize/readaloud/voices/list?trustedclienttoken=6A5AA1D4EAFF4E9FB37E23D68491D6F4"
+                  }
+                }
+              },
+              {
+                "key": "output_path",
+                "component": "input",
+                "flex": 12,
+                "options": {
+                  "placeholder": "/tmp/output.mp3",
+                  "helper": "Use .mp3 (direct) or .wav (requires ffmpeg)"
+                }
+              }
+            ],
+            [
+              {
+                "key": "custom_voice",
+                "component": "input",
+                "flex": 24,
+                "options": {
+                  "placeholder": "e.g. en-US-EmmaNeural or {{variable}}",
+                  "helper": "Copy any ShortName from the full voice list.",
+                  "visible_if": {
+                    "field": "voice",
+                    "values": ["custom"]
+                  }
+                }
+              }
+            ],
+            [
+              {
+                "key": "speed",
+                "component": "number",
+                "flex": 8,
+                "options": {
+                  "min": 0.5,
+                  "max": 2.0,
+                  "step": 0.05
+                }
+              },
+              {
+                "key": "pitch",
+                "component": "number",
+                "flex": 8,
+                "options": {
+                  "min": -50,
+                  "max": 50,
+                  "step": 1,
+                  "helper": "Pitch offset in Hz (-50 to 50)"
+                }
+              },
+              {
+                "key": "volume",
+                "component": "number",
+                "flex": 8,
+                "options": {
+                  "min": -50,
+                  "max": 100,
+                  "step": 5,
+                  "helper": "Volume offset in % (-50 to 100)"
+                }
+              }
+            ],
+            [
+              {
+                "key": "save_timings",
+                "component": "switch",
+                "flex": 12,
+                "options": {
+                  "helper": "Write word-level timestamps to <output>.words.json"
+                }
+              },
+              {
+                "key": "client_token",
+                "component": "input",
+                "flex": 12,
+                "options": {
+                  "placeholder": "Leave empty for default token"
+                }
+              }
+            ]
+          ]
+        }
+      ],
+      "output_handles": ["success", "error"]
+    }
+  }
+}
