@@ -69,6 +69,16 @@ def plugin_folder(selected):
     return matches[0]
 
 
+def cache_key(selected, folder):
+    digest = hashlib.sha256()
+    for name in ("go.mod", "go.sum"):
+        path = folder / name
+        if path.is_file():
+            digest.update(path.read_bytes())
+    platform = output("go", "env", "GOVERSION", "GOOS", "GOARCH").replace("\n", "-")
+    return f"{platform}-{selected}-{digest.hexdigest()}"
+
+
 def plugin_info(manifest):
     spec = manifest["spec"]
     return spec.get("node", spec.get("provider", spec))
@@ -191,10 +201,14 @@ def publish(selected, folder, dist):
 if __name__ == "__main__":
     commands = {"build": build, "publish": publish}
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=[*commands, "dispatch"])
+    parser.add_argument("command", choices=[*commands, "dispatch", "cache-key"])
     command = parser.parse_args().command
     if command == "dispatch":
         dispatch()
         raise SystemExit(0)
     selected = os.environ["PLUGIN"]
-    commands[command](selected, plugin_folder(selected), Path(os.environ["DIST"]).resolve())
+    folder = plugin_folder(selected)
+    if command == "cache-key":
+        print(cache_key(selected, folder))
+    else:
+        commands[command](selected, folder, Path(os.environ["DIST"]).resolve())

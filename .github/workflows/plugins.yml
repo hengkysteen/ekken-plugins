@@ -9,7 +9,9 @@ on:
 
 permissions:
   contents: write
-concurrency: plugin-release
+concurrency:
+  group: plugin-release
+  queue: max
 
 jobs:
   publish:
@@ -27,7 +29,19 @@ jobs:
       - uses: actions/setup-go@v6
         with:
           go-version: '1.26.0'
-          cache: false
+          cache: false # Use explicit restore/save so failed builds can populate the cache.
+      - name: Identify plugin cache
+        id: plugin
+        run: |
+          key=$(python3 .github/scripts/release.py cache-key)
+          echo "key=$key" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache/restore@v5
+        id: cache
+        with:
+          key: ${{ steps.plugin.outputs.key }}
+          path: &go-cache |
+            ~/go/pkg/mod
+            ~/.cache/go-build
       - name: Test and build plugins
         run: python3 .github/scripts/release.py build
       - name: Build Telegram with application credentials
@@ -36,6 +50,12 @@ jobs:
           TELEGRAM_API_ID: ${{ secrets.TELEGRAM_API_ID }}
           TELEGRAM_API_HASH: ${{ secrets.TELEGRAM_API_HASH }}
         run: make -C telegram release
+      - uses: actions/cache/save@v5
+        if: "!cancelled() && steps.cache.outcome == 'success' && steps.cache.outputs.cache-hit != 'true'"
+        continue-on-error: true
+        with:
+          key: ${{ steps.cache.outputs.cache-primary-key }}
+          path: *go-cache
       - name: Publish, verify downloads and update Hub
         env:
           GH_TOKEN: ${{ github.token }}
