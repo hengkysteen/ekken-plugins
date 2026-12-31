@@ -1,0 +1,18 @@
+package main
+
+import (
+	"context"
+	"github.com/gotd/td/tg"
+)
+
+// Replace the remote authorization only. Exercise the real confirmation,
+// uniqueness, cancellation, storage, and recovery paths.
+func (m *manager) simulateScan(ctx context.Context, id, reconnect string, p *pairing) {
+	defer close(p.done)
+	defer p.cancel()
+	confirmation, err := p.awaitConfirmation(ctx, &tg.User{ID: 42, FirstName: "Fixture"})
+	if err == nil {
+		err = m.saveSession(confirmation.ctx, id, reconnect, 42, []byte("test session"))
+	}
+	p.finishPairing(ctx, err)
+}

@@ -1,0 +1,197 @@
+{
+  "hub": {
+    "description": "Send Telegram messages and trigger workflows on incoming messages."
+  },
+  "kind": "node",
+  "spec": {
+    "id": "telegram",
+    "label": "Telegram",
+    "icon": "https://www.svgrepo.com/show/325679/telegram.svg",
+    "protocol_version": 1,
+    "platforms": [
+      "darwin/arm64",
+      "darwin/amd64",
+      "linux/amd64",
+      "windows/amd64"
+    ],
+    "runner": {
+      "command": "./app"
+    },
+    "connector": {
+      "name": "Telegram",
+      "description": "Connect your Telegram account with a QR code.",
+      "icon": "https://www.svgrepo.com/show/325679/telegram.svg",
+      "scan_hint": "In Telegram, go to Settings → Devices → Link Desktop Device.",
+      "password": true,
+      "session_invalidation": true
+    },
+    "nodes": [
+      {
+        "type": "telegram",
+        "label": "Telegram",
+        "description": "Send a text message from a Telegram account.",
+        "icon": "https://www.svgrepo.com/show/325679/telegram.svg",
+        "tags": [
+          "Apps"
+        ],
+        "default_action": "send_message",
+        "output_handles": [
+          "success",
+          "error"
+        ],
+        "connector_field": "credential",
+        "actions": [
+          {
+            "type": "send_message",
+            "label": "Send Message",
+            "description": "Send a text message from a Telegram account.",
+            "has_response": true,
+            "response_type": {
+              "mime": "application/json",
+              "charset": "utf-8"
+            },
+            "fields": [
+              {
+                "key": "credential",
+                "type": "string",
+                "required": true,
+                "label": "Telegram Credential"
+              },
+              {
+                "key": "chat",
+                "type": "string",
+                "required": true,
+                "label": "Destination"
+              },
+              {
+                "key": "message",
+                "type": "string",
+                "required": true,
+                "label": "Message"
+              }
+            ],
+            "auto_layout": [
+              [
+                {
+                  "key": "credential",
+                  "component": "input",
+                  "flex": 24,
+                  "options": {
+                    "credential_picker": true,
+                    "credential_provider": "telegram",
+                    "placeholder": "Select a Telegram credential",
+                    "helper_text": "Connect your Telegram account in Credentials → App Connector, then select it here."
+                  }
+                }
+              ],
+              [
+                {
+                  "key": "chat",
+                  "component": "select",
+                  "flex": 24,
+                  "options": {
+                    "placeholder": "Choose a chat or enter @username or a t.me link",
+                    "filterable": true,
+                    "allow_create": true,
+                    "clearable": true,
+                    "depend_field": "credential",
+                    "remote_select": {
+                      "endpoint": "/api/credentials/connectors/service/telegram/options",
+                      "query_param": "credential",
+                      "fetch_on_open": false
+                    }
+                  }
+                }
+              ],
+              [
+                {
+                  "key": "message",
+                  "component": "textarea",
+                  "flex": 24
+                }
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "type": "telegram_incoming",
+        "label": "Telegram",
+        "description": "Wait for an incoming Telegram message.",
+        "icon": "https://www.svgrepo.com/show/325679/telegram.svg",
+        "tags": [
+          "Trigger"
+        ],
+        "default_action": "on_message",
+        "output_handles": [
+          "success"
+        ],
+        "connector_field": "credential",
+        "actions": [
+          {
+            "type": "on_message",
+            "label": "On Message",
+            "description": "Wait for an incoming Telegram message.",
+            "has_response": true,
+            "response_type": {
+              "mime": "application/json",
+              "charset": "utf-8"
+            },
+            "fields": [
+              {
+                "key": "credential",
+                "type": "string",
+                "required": true,
+                "label": "Telegram Credential"
+              },
+              {
+                "key": "chat",
+                "type": "string",
+                "required": false,
+                "label": "Chat Filter"
+              }
+            ],
+            "auto_layout": [
+              [
+                {
+                  "key": "credential",
+                  "component": "input",
+                  "flex": 24,
+                  "options": {
+                    "credential_picker": true,
+                    "credential_provider": "telegram",
+                    "placeholder": "Select a Telegram credential",
+                    "helper_text": "Connect your Telegram account in Credentials → App Connector, then select it here."
+                  }
+                }
+              ],
+              [
+                {
+                  "key": "chat",
+                  "component": "select",
+                  "flex": 24,
+                  "options": {
+                    "placeholder": "Select or type a chat (optional)",
+                    "helper_text": "Choose a chat from the list, or type an @username or chat ID and press Enter. Leave blank to receive messages from any chat.",
+                    "filterable": true,
+                    "allow_create": true,
+                    "clearable": true,
+                    "depend_field": "credential",
+                    "remote_select": {
+                      "endpoint": "/api/credentials/connectors/service/telegram/options",
+                      "query_param": "credential",
+                      "fetch_on_open": false
+                    }
+                  }
+                }
+              ]
+            ]
+          }
+        ],
+        "event_actions": [
+          "on_message"
+        ]
+      }
+    ]
+  }
+}
