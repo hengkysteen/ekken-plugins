@@ -20,7 +20,7 @@ id:
 	@$(read_id)
 
 build:
-	@id=$$($(read_id)) && gh workflow run plugins.yml --ref main -f "plugin=$$id"
+	@python3 ../.github/scripts/release.py dispatch
 
 local:
 	@$(compile) app $(BUILD_INPUT)

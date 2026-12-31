@@ -1,12 +1,15 @@
 """Build and publish Ekken plugins from the repository root."""
 import argparse
 import hashlib
+from contextlib import closing
+from http.client import HTTPSConnection
 import json
 import os
 from pathlib import Path
 import re
 import subprocess
 import tempfile
+from urllib.parse import unquote, urlsplit
 
 CATALOG = Path("hub/catalog.json")
 TAG = "plugins"
@@ -18,6 +21,43 @@ def run(*args):
 
 def output(*args):
     return subprocess.check_output(args, text=True).strip()
+
+
+def dispatch():
+    origin = output("git", "remote", "get-url", "origin")
+    remote = urlsplit(origin.replace("git@github.com:", "ssh://git@github.com/", 1)
+                      if origin.startswith("git@github.com:") else origin)
+    repo = remote.path.lstrip("/").removesuffix(".git")
+    if (remote.scheme not in ("https", "ssh") or remote.hostname != "github.com"
+            or not re.fullmatch(r"[\w.-]+/[\w.-]+", repo)):
+        raise SystemExit("Expected a github.com origin remote.")
+    spec = json.loads(Path("plugin.json").read_text())["spec"]
+    plugin = spec.get("id") or spec.get("node", {}).get("type") or spec.get("provider", {}).get("id")
+    if not plugin:
+        raise SystemExit("Missing plugin ID in plugin.json.")
+
+    token = os.getenv("GH_TOKEN") or os.getenv("GITHUB_TOKEN")
+    if not token and remote.scheme == "https":
+        token = unquote(remote.password or remote.username or "")
+        if not re.fullmatch(r"[A-Za-z0-9_]+", token):
+            token = None
+    page = f"https://github.com/{repo}/actions/workflows/plugins.yml"
+    if not token:
+        raise SystemExit(f"No GitHub credentials. Set GH_TOKEN with Actions write access or run {plugin} at {page}")
+
+    body = json.dumps({"ref": "main", "inputs": {"plugin": plugin}})
+    headers = {"Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json",
+               "Content-Type": "application/json", "User-Agent": "ekken-plugins"}
+    try:
+        with closing(HTTPSConnection("api.github.com", timeout=30)) as conn:
+            conn.request("POST", f"/repos/{repo}/actions/workflows/plugins.yml/dispatches", body, headers)
+            response = conn.getresponse()
+            payload = response.read()
+    except OSError as exc:
+        raise SystemExit(f"GitHub request failed: {exc}") from None
+    if response.status not in (200, 204):
+        raise SystemExit(f"GitHub returned HTTP {response.status}. Check workflow access and Actions write permission. {page}")
+    print(f"Release requested for {plugin}: {json.loads(payload).get('html_url', page) if payload else page}")
 
 
 def plugin_folder(selected):
@@ -127,7 +167,10 @@ def publish(selected, folder, dist):
 if __name__ == "__main__":
     commands = {"build": build, "publish": publish}
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=commands)
+    parser.add_argument("command", choices=[*commands, "dispatch"])
     command = parser.parse_args().command
+    if command == "dispatch":
+        dispatch()
+        raise SystemExit(0)
     selected = os.environ["PLUGIN"]
     commands[command](selected, plugin_folder(selected), Path(os.environ["DIST"]).resolve())
