@@ -13,8 +13,10 @@ endif
 read_id = jq -er '.spec | .id // .node.type // .provider.id | select(test("^[a-zA-Z0-9_-]+$$"))' plugin.json
 compile = CGO_ENABLED=0 go build -trimpath -ldflags="-s -w $(EXTRA_LDFLAGS)" -o
 
+read_targets = jq -er '.spec.platforms | select(length > 0) | map(if test("^[a-z0-9]+/[a-z0-9_]+$$") then . else error("Invalid platform") end) | join(" ")' plugin.json
+
 targets:
-	@echo $(TARGETS)
+	@$(read_targets)
 
 id:
 	@$(read_id)
@@ -37,7 +39,8 @@ release:
 	mkdir -p "$(DIST)"; \
 	work=$$(mktemp -d); \
 	trap 'rm -rf "$$work"' EXIT; \
-	for target in $(TARGETS); do \
+	targets=$$($(read_targets)); \
+	for target in $$targets; do \
 		os=$${target%/*}; arch=$${target#*/}; runner=app; \
 		if [ "$$os" = windows ]; then runner=app.exe; fi; \
 		GOOS="$$os" GOARCH="$$arch" $(compile) "$$work/$$runner" $(BUILD_INPUT); \

@@ -9,6 +9,7 @@ from pathlib import Path
 import re
 import subprocess
 import tempfile
+from zipfile import ZipFile
 from urllib.parse import unquote, urlsplit
 
 CATALOG = Path("hub/catalog.json")
@@ -68,22 +69,46 @@ def plugin_folder(selected):
     return matches[0]
 
 
+def plugin_info(manifest):
+    spec = manifest["spec"]
+    return spec.get("node", spec.get("provider", spec))
+
+
+def prepare_version(selected, folder):
+    path = folder / "plugin.json"
+    manifest = json.loads(path.read_text())
+    info = plugin_info(manifest)
+    version = info.get("version") or manifest.get("hub", {}).get("initial_version", "1.0.0")
+    plugins = json.loads(CATALOG.read_text())["plugins"]
+    previous = next((p["version"] for p in plugins if p["id"] == selected), None)
+    for value in (version, previous):
+        if value is not None and not re.fullmatch(r"[0-9]+[.][0-9]+[.][0-9]+", value):
+            raise SystemExit(f"Invalid version for {selected}: {value}")
+    if previous and tuple(map(int, version.split("."))) <= tuple(map(int, previous.split("."))):
+        base, patch = previous.rsplit(".", 1)
+        version = f"{base}.{int(patch) + 1}"
+    if info.get("version") != version:
+        info["version"] = version
+        path.write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n")
+
+
 def build(selected, folder, dist):
     forbidden = re.compile(r"(^|/)(\.telegram\.mk|app|app\.exe|\.env)$|\.(pem|key|zip|zip\.sha256)$")
     for path in output("git", "ls-files", "-z").split("\0"):
         if forbidden.search(path):
             raise SystemExit(f"Remove tracked credentials or binaries before publishing: {path}")
 
+    prepare_version(selected, folder)
     run("make", "-C", folder, "test")
     # Only the dedicated Telegram step receives application credentials.
     if selected != "telegram":
         run("make", "-C", folder, "release", f"DIST={dist}")
 
 
-def catalog_entry(selected, folder, dist, previous):
+def catalog_entry(selected, folder, dist):
     manifest = json.loads((folder / "plugin.json").read_text())
     spec, hub = manifest["spec"], manifest.get("hub", {})
-    info = spec.get("node", spec.get("provider", spec))
+    info = plugin_info(manifest)
     nodes = spec.get("nodes", [info])
     meta = {"icon": info.get("icon", "")}
     if "protocol_version" in spec:
@@ -98,10 +123,7 @@ def catalog_entry(selected, folder, dist, previous):
 
     repo = os.environ["GITHUB_REPOSITORY"]
     root = f"https://github.com/{repo}"
-    version = hub.get("initial_version", info.get("version", "1.0.0"))
-    if previous:
-        base, patch = previous["version"].rsplit(".", 1)
-        version = f"{base}.{int(patch) + 1}"
+    version = info["version"]
 
     targets = output("make", "-s", "-C", folder, "targets").split()
     if not targets or sorted(spec.get("platforms", targets)) != sorted(targets):
@@ -113,6 +135,9 @@ def catalog_entry(selected, folder, dist, previous):
         name = f"{selected}-{system}-{arch}.zip"
         if name not in packages:
             raise SystemExit(f"Missing or duplicate target: {name}")
+        with ZipFile(packages[name]) as archive:
+            if plugin_info(json.loads(archive.read("plugin.json")))["version"] != version:
+                raise SystemExit(f"Version mismatch in {name}")
         assets.append({
             "os": system, "arch": arch,
             "download_url": f"{root}/releases/download/{TAG}/{name}",
@@ -137,8 +162,7 @@ def publish(selected, folder, dist):
     matches = [i for i, plugin in enumerate(plugins) if plugin["id"] == selected]
     if len(matches) > 1:
         raise SystemExit(f"Duplicate catalog entry: {selected}")
-    previous = plugins[matches[0]] if matches else None
-    entry = catalog_entry(selected, folder, dist, previous)
+    entry = catalog_entry(selected, folder, dist)
     packages = sorted(dist.glob("*.zip"))
     run("gh", "auth", "setup-git")
     head = output("git", "rev-parse", "HEAD")
@@ -160,7 +184,7 @@ def publish(selected, folder, dist):
     CATALOG.write_text(json.dumps(data, indent=4, ensure_ascii=False) + "\n")
     run("git", "config", "user.name", "github-actions[bot]")
     run("git", "config", "user.email", "41898282+github-actions[bot]@users.noreply.github.com")
-    run("git", "commit", "-m", f"Release {selected}", "--", CATALOG)
+    run("git", "commit", "-m", f"Release {selected} {entry['version']}", "--", CATALOG, folder / "plugin.json")
     run("git", "push", "origin", "HEAD:main")
 
 

@@ -5,13 +5,18 @@
   "source": "hub",
   "kind": "node",
   "spec": {
+    "platforms": [
+      "darwin/arm64",
+      "darwin/amd64",
+      "linux/amd64",
+      "windows/amd64"
+    ],
     "runner": {
       "command": "./app"
     },
     "node": {
       "type": "edge_tts",
       "version": "1.0.0",
-      "platforms": ["darwin", "linux", "windows"],
       "label": "Edge TTS",
       "description": "Synthesize natural speech using Microsoft Edge Neural TTS.",
       "icon": "https://www.svgrepo.com/show/349349/edge.svg",

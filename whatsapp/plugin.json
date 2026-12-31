@@ -1,0 +1,257 @@
+{
+  "hub": {
+    "description": "Send messages to WhatsApp contacts and groups and trigger workflows on incoming messages."
+  },
+  "kind": "node",
+  "spec": {
+    "id": "whatsapp",
+    "label": "WhatsApp",
+    "icon": "https://www.svgrepo.com/show/510342/whatsapp.svg",
+    "protocol_version": 1,
+    "platforms": [
+      "darwin/arm64",
+      "darwin/amd64",
+      "linux/amd64",
+      "windows/amd64"
+    ],
+    "runner": {
+      "command": "./app"
+    },
+    "connector": {
+      "name": "WhatsApp",
+      "description": "Connect your account with a QR code.",
+      "icon": "https://cdn.jsdelivr.net/gh/glincker/thesvg@main/public/icons/whatsapp/mono.svg",
+      "scan_hint": "In WhatsApp, go to Settings → Linked Devices → Link a Device.",
+      "password": false,
+      "session_invalidation": true
+    },
+    "nodes": [
+      {
+        "type": "whatsapp",
+        "label": "WhatsApp",
+        "description": "Send a message via WhatsApp.",
+        "icon": "https://www.svgrepo.com/show/510342/whatsapp.svg",
+        "tags": [
+          "Apps"
+        ],
+        "default_action": "send_message",
+        "output_handles": [
+          "success",
+          "error"
+        ],
+        "connector_field": "qr_token",
+        "actions": [
+          {
+            "type": "send_message",
+            "label": "Send Message",
+            "description": "Send a text message to a WhatsApp number",
+            "fields": [
+              {
+                "key": "qr_token",
+                "type": "string",
+                "required": true,
+                "label": "QR Token"
+              },
+              {
+                "key": "to",
+                "type": "string",
+                "required": true,
+                "label": "Phone Number / JID"
+              },
+              {
+                "key": "message",
+                "type": "string",
+                "required": true,
+                "label": "Message"
+              }
+            ],
+            "auto_layout": [
+              [
+                {
+                  "key": "qr_token",
+                  "component": "input",
+                  "flex": 24,
+                  "options": {
+                    "credential_picker": true,
+                    "credential_provider": "whatsapp",
+                    "helper_text": "Connect your WhatsApp account in Credentials → App Connector, then select it here."
+                  }
+                }
+              ],
+              [
+                {
+                  "key": "to",
+                  "component": "input",
+                  "flex": 24,
+                  "options": {
+                    "helper": "Phone Number required country code"
+                  }
+                }
+              ],
+              [
+                {
+                  "key": "message",
+                  "component": "textarea",
+                  "flex": 24
+                }
+              ]
+            ]
+          },
+          {
+            "type": "send_group",
+            "label": "Send Group",
+            "description": "Send a text message to a WhatsApp group",
+            "fields": [
+              {
+                "key": "qr_token",
+                "type": "string",
+                "required": true,
+                "label": "QR Token"
+              },
+              {
+                "key": "group_jid",
+                "type": "string",
+                "required": true,
+                "label": "Group"
+              },
+              {
+                "key": "message",
+                "type": "string",
+                "required": true,
+                "label": "Message"
+              }
+            ],
+            "auto_layout": [
+              [
+                {
+                  "key": "qr_token",
+                  "component": "input",
+                  "flex": 24,
+                  "options": {
+                    "credential_picker": true,
+                    "credential_provider": "whatsapp",
+                    "helper_text": "Connect your WhatsApp account in Credentials → App Connector, then select it here."
+                  }
+                }
+              ],
+              [
+                {
+                  "key": "group_jid",
+                  "component": "select",
+                  "flex": 24,
+                  "options": {
+                    "helper": "Select a group from the linked WhatsApp account",
+                    "placeholder": "Select group",
+                    "clearable": true,
+                    "filterable": true,
+                    "depend_field": "qr_token",
+                    "remote_select_format_options": true,
+                    "remote_select": {
+                      "endpoint": "/api/credentials/connectors/service/whatsapp/options",
+                      "method": "GET",
+                      "query_param": "credential"
+                    }
+                  }
+                }
+              ],
+              [
+                {
+                  "key": "message",
+                  "component": "textarea",
+                  "flex": 24
+                }
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "type": "whatsapp_incoming",
+        "label": "WhatsApp",
+        "description": "Trigger workflow when a WhatsApp message is received.",
+        "icon": "https://www.svgrepo.com/show/510342/whatsapp.svg",
+        "tags": [
+          "Trigger"
+        ],
+        "default_action": "on_message",
+        "output_handles": [
+          "success"
+        ],
+        "connector_field": "qr_token",
+        "actions": [
+          {
+            "type": "on_message",
+            "label": "On Message",
+            "description": "Triggered on incoming WhatsApp messages",
+            "has_response": true,
+            "response_type": {
+              "mime": "application/json",
+              "charset": "utf-8"
+            },
+            "fields": [
+              {
+                "key": "qr_token",
+                "type": "string",
+                "required": true,
+                "label": "QR Token",
+                "default": ""
+              },
+              {
+                "key": "allowed_numbers",
+                "type": "string",
+                "required": false,
+                "label": "Allowed Numbers",
+                "default": ""
+              },
+              {
+                "key": "message_pattern",
+                "type": "string",
+                "required": false,
+                "label": "Message Pattern (Regex)",
+                "default": ""
+              }
+            ],
+            "auto_layout": [
+              [
+                {
+                  "key": "qr_token",
+                  "component": "input",
+                  "flex": 24,
+                  "options": {
+                    "credential_picker": true,
+                    "credential_provider": "whatsapp",
+                    "placeholder": "Select WhatsApp QR Token",
+                    "helper_text": "Connect your WhatsApp account in Credentials → App Connector, then select it here."
+                  }
+                }
+              ],
+              [
+                {
+                  "key": "allowed_numbers",
+                  "component": "input",
+                  "flex": 24,
+                  "options": {
+                    "placeholder": "e.g. 62812345678,62898765432"
+                  }
+                }
+              ],
+              [
+                {
+                  "key": "message_pattern",
+                  "component": "input",
+                  "flex": 24,
+                  "options": {
+                    "placeholder": "e.g. ^info.*"
+                  }
+                }
+              ]
+            ]
+          }
+        ],
+        "event_actions": [
+          "on_message"
+        ]
+      }
+    ]
+  }
+}

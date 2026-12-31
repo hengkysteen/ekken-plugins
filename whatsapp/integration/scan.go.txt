@@ -1,0 +1,34 @@
+package main
+
+import (
+	"sync/atomic"
+
+	"go.mau.fi/whatsmeow"
+	"go.mau.fi/whatsmeow/proto/waAdv"
+	"go.mau.fi/whatsmeow/types"
+	"go.mau.fi/whatsmeow/types/events"
+)
+
+var nextDevice atomic.Uint32
+
+// Simulate the same phone scanning different QR codes. Use the real callback,
+// SQLite store, event dispatcher, and QR channel.
+func simulateScan(client *whatsmeow.Client) error {
+	jid := types.NewJID("62811", types.DefaultUserServer)
+	jid.Device = uint16(nextDevice.Add(1))
+	dispatch := client.DangerousInternals().DispatchEvent
+	if !client.PrePairCallback(jid, "", "") {
+		dispatch(&events.PairError{ID: jid, Error: whatsmeow.ErrPairRejectedLocally})
+		return nil
+	}
+	client.Store.ID = &jid
+	client.Store.Account = &waAdv.ADVSignedDeviceIdentity{
+		Details: []byte{1}, AccountSignature: make([]byte, 64),
+		AccountSignatureKey: make([]byte, 32), DeviceSignature: make([]byte, 64),
+	}
+	if err := client.Store.Save(client.BackgroundEventCtx); err != nil {
+		return err
+	}
+	dispatch(&events.PairSuccess{ID: jid})
+	return nil
+}
