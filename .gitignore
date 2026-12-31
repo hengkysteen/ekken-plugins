@@ -1,0 +1,25 @@
+# Local credentials and configuration
+.telegram.mk
+.*.mk
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Plugin runners and release artifacts
+/*/app
+/*/app.exe
+/*/dist/
+*.zip
+*.zip.sha256
+*.test
+*.test.exe
+/coverage.out
+
+# Local tooling
+.DS_Store
+__pycache__/
+*.pyc
+.idea/
+.vscode/

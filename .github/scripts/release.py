@@ -1,0 +1,133 @@
+"""Build and publish Ekken plugins from the repository root."""
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import tempfile
+
+CATALOG = Path("hub/catalog.json")
+TAG = "plugins"
+
+
+def run(*args):
+    subprocess.run(args, check=True)
+
+
+def output(*args):
+    return subprocess.check_output(args, text=True).strip()
+
+
+def plugin_folder(selected):
+    matches = [p.parent for p in Path(".").glob("*/plugin.json")
+               if output("make", "-s", "-C", p.parent, "id") == selected]
+    if len(matches) != 1:
+        raise SystemExit(f"Unknown or duplicate plugin ID: {selected}")
+    return matches[0]
+
+
+def build(selected, folder, dist):
+    forbidden = re.compile(r"(^|/)(\.telegram\.mk|app|app\.exe|\.env)$|\.(pem|key|zip|zip\.sha256)$")
+    for path in output("git", "ls-files", "-z").split("\0"):
+        if forbidden.search(path):
+            raise SystemExit(f"Remove tracked credentials or binaries before publishing: {path}")
+
+    run("make", "-C", folder, "test")
+    # Only the dedicated Telegram step receives application credentials.
+    if selected != "telegram":
+        run("make", "-C", folder, "release", f"DIST={dist}")
+
+
+def catalog_entry(selected, folder, dist, previous):
+    manifest = json.loads((folder / "plugin.json").read_text())
+    spec, hub = manifest["spec"], manifest.get("hub", {})
+    info = spec.get("node", spec.get("provider", spec))
+    nodes = spec.get("nodes", [info])
+    meta = {"icon": info.get("icon", "")}
+    if "protocol_version" in spec:
+        meta["protocol_version"] = spec["protocol_version"]
+    if manifest["kind"] == "node":
+        tags = dict.fromkeys(tag for node in nodes for tag in node.get("tags", []))
+        meta["tags"] = hub.get("tags", list(tags))
+        meta["actions"] = hub.get("actions", [
+            {"type": a["type"], "description": a.get("description", "")}
+            for node in nodes for a in node["actions"]
+        ])
+
+    repo = os.environ["GITHUB_REPOSITORY"]
+    root = f"https://github.com/{repo}"
+    version = hub.get("initial_version", info.get("version", "1.0.0"))
+    if previous:
+        base, patch = previous["version"].rsplit(".", 1)
+        version = f"{base}.{int(patch) + 1}"
+
+    targets = output("make", "-s", "-C", folder, "targets").split()
+    if not targets or sorted(spec.get("platforms", targets)) != sorted(targets):
+        raise SystemExit(f"Invalid release targets for {selected}")
+    packages = {p.name: p for p in dist.glob("*.zip")}
+    assets = []
+    for target in targets:
+        system, arch = target.split("/")
+        name = f"{selected}-{system}-{arch}.zip"
+        if name not in packages:
+            raise SystemExit(f"Missing or duplicate target: {name}")
+        assets.append({
+            "os": system, "arch": arch,
+            "download_url": f"{root}/releases/download/{TAG}/{name}",
+            "checksum": "sha256:" + hashlib.sha256(packages.pop(name).read_bytes()).hexdigest(),
+        })
+    if packages:
+        raise SystemExit(f"Unexpected packages: {list(packages)}")
+    return {
+        "id": selected, "name": hub.get("name") or info.get("label") or info.get("name") or selected,
+        "kind": manifest["kind"], "version": version,
+        "description": hub.get("description", info.get("description", "")),
+        "kind_meta": meta,
+        "repo": {"url": f"{root}/tree/main/{folder}", "about": f"{root}/blob/main/{folder}/README.md",
+                 "author": repo.split("/")[0]},
+        "artifacts": assets,
+    }
+
+
+def publish(selected, folder, dist):
+    data = json.loads(CATALOG.read_text())
+    plugins = data["plugins"]
+    matches = [i for i, plugin in enumerate(plugins) if plugin["id"] == selected]
+    if len(matches) > 1:
+        raise SystemExit(f"Duplicate catalog entry: {selected}")
+    previous = plugins[matches[0]] if matches else None
+    entry = catalog_entry(selected, folder, dist, previous)
+    packages = sorted(dist.glob("*.zip"))
+    run("gh", "auth", "setup-git")
+    head = output("git", "rev-parse", "HEAD")
+    remote = output("git", "ls-remote", "origin", "refs/heads/main").partition("\t")[0]
+    if remote != head:
+        raise SystemExit("main changed. Retry the release.")
+    if subprocess.run(["gh", "release", "view", TAG], stdout=subprocess.DEVNULL).returncode:
+        run("gh", "release", "create", TAG, "--target", head, "--title", "Ekken plugins",
+            "--notes", "Current Hub builds")
+    run("gh", "release", "upload", TAG, *packages, "--clobber")
+    with tempfile.TemporaryDirectory() as tmp:
+        for path in packages:
+            run("gh", "release", "download", TAG, "--pattern", path.name, "--dir", tmp)
+            run("cmp", path, Path(tmp) / path.name)
+    if matches:
+        plugins[matches[0]] = entry
+    else:
+        plugins.append(entry)
+    CATALOG.write_text(json.dumps(data, indent=4, ensure_ascii=False) + "\n")
+    run("git", "config", "user.name", "github-actions[bot]")
+    run("git", "config", "user.email", "41898282+github-actions[bot]@users.noreply.github.com")
+    run("git", "commit", "-m", f"Release {selected}", "--", CATALOG)
+    run("git", "push", "origin", "HEAD:main")
+
+
+if __name__ == "__main__":
+    commands = {"build": build, "publish": publish}
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("command", choices=commands)
+    command = parser.parse_args().command
+    selected = os.environ["PLUGIN"]
+    commands[command](selected, plugin_folder(selected), Path(os.environ["DIST"]).resolve())
