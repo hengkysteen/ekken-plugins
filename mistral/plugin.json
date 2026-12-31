@@ -22,7 +22,8 @@
       "config_fields": [
         "API_KEY"
       ],
-      "can_fetch_models": true
+      "can_fetch_models": true,
+      "version": "0.0.2"
     }
   }
 }

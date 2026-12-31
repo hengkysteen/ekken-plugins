@@ -168,6 +168,47 @@
                     "checksum": "sha256:88b425344819b6fd487cb0da88f1618b5bfff1b467514dc159b18a3cbc29e00f"
                 }
             ]
+        },
+        {
+            "id": "mistral-ai",
+            "name": "Mistral",
+            "kind": "assistant",
+            "version": "0.0.2",
+            "description": "",
+            "kind_meta": {
+                "icon": "https://cdn.jsdelivr.net/gh/glincker/thesvg@main/public/icons/mistral/default.svg"
+            },
+            "repo": {
+                "url": "https://github.com/hengkysteen/ekken-plugins/tree/main/mistral",
+                "about": "https://github.com/hengkysteen/ekken-plugins/blob/main/mistral/README.md",
+                "author": "hengkysteen"
+            },
+            "artifacts": [
+                {
+                    "os": "darwin",
+                    "arch": "arm64",
+                    "download_url": "https://github.com/hengkysteen/ekken-plugins/releases/download/plugins/mistral-ai-darwin-arm64.zip",
+                    "checksum": "sha256:b6a1979945dca6423dfb48a155f80572be1a43fe49410717b1a5bfafcf6a8af5"
+                },
+                {
+                    "os": "darwin",
+                    "arch": "amd64",
+                    "download_url": "https://github.com/hengkysteen/ekken-plugins/releases/download/plugins/mistral-ai-darwin-amd64.zip",
+                    "checksum": "sha256:fdd3ff6d322393327b0e573a1fdcf9d04f0bddc73906526fce4381f1836f6d19"
+                },
+                {
+                    "os": "linux",
+                    "arch": "amd64",
+                    "download_url": "https://github.com/hengkysteen/ekken-plugins/releases/download/plugins/mistral-ai-linux-amd64.zip",
+                    "checksum": "sha256:4a9db9a55dc8a0421412437ab188c54fab4935f5a5830a688db6b1568784f14f"
+                },
+                {
+                    "os": "windows",
+                    "arch": "amd64",
+                    "download_url": "https://github.com/hengkysteen/ekken-plugins/releases/download/plugins/mistral-ai-windows-amd64.zip",
+                    "checksum": "sha256:5d87dd4007a1d0ecc55d61fe942664b17b1a6f8340829c23131eee8df5e9a7e0"
+                }
+            ]
         }
     ]
 }
