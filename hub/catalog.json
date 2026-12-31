@@ -112,6 +112,62 @@
                     "checksum": "sha256:6fa3f5241f6428677d5a2b5f28b38e4248e28e50b7cd19c3ab1b87be7be35abe"
                 }
             ]
+        },
+        {
+            "id": "telegram",
+            "name": "Telegram",
+            "kind": "node",
+            "version": "1.0.0",
+            "description": "Send Telegram messages and trigger workflows on incoming messages.",
+            "kind_meta": {
+                "icon": "https://www.svgrepo.com/show/325679/telegram.svg",
+                "protocol_version": 1,
+                "tags": [
+                    "Apps",
+                    "Trigger"
+                ],
+                "actions": [
+                    {
+                        "type": "send_message",
+                        "description": "Send a text message from a Telegram account."
+                    },
+                    {
+                        "type": "on_message",
+                        "description": "Wait for an incoming Telegram message."
+                    }
+                ]
+            },
+            "repo": {
+                "url": "https://github.com/hengkysteen/ekken-plugins/tree/main/telegram",
+                "about": "https://github.com/hengkysteen/ekken-plugins/blob/main/telegram/README.md",
+                "author": "hengkysteen"
+            },
+            "artifacts": [
+                {
+                    "os": "darwin",
+                    "arch": "arm64",
+                    "download_url": "https://github.com/hengkysteen/ekken-plugins/releases/download/plugins/telegram-darwin-arm64.zip",
+                    "checksum": "sha256:5bfef7b4d03661ac6ed351f08670c09f1f4d4b0c4e3046d00b251f2c3e489a6f"
+                },
+                {
+                    "os": "darwin",
+                    "arch": "amd64",
+                    "download_url": "https://github.com/hengkysteen/ekken-plugins/releases/download/plugins/telegram-darwin-amd64.zip",
+                    "checksum": "sha256:906ba5b24ecb83f4032bd282a238489cf7f506ad022b993accf104958548543e"
+                },
+                {
+                    "os": "linux",
+                    "arch": "amd64",
+                    "download_url": "https://github.com/hengkysteen/ekken-plugins/releases/download/plugins/telegram-linux-amd64.zip",
+                    "checksum": "sha256:1f238c83535dbb8b7d8f045aab22ed82df42b96216933e45718856fb436cfef7"
+                },
+                {
+                    "os": "windows",
+                    "arch": "amd64",
+                    "download_url": "https://github.com/hengkysteen/ekken-plugins/releases/download/plugins/telegram-windows-amd64.zip",
+                    "checksum": "sha256:88b425344819b6fd487cb0da88f1618b5bfff1b467514dc159b18a3cbc29e00f"
+                }
+            ]
         }
     ]
 }
