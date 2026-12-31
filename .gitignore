@@ -23,3 +23,6 @@ __pycache__/
 *.pyc
 .idea/
 .vscode/
+
+
+NOTES.md

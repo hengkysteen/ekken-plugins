@@ -1,0 +1,28 @@
+{
+  "hub": {
+    "initial_version": "0.0.2"
+  },
+  "source": "hub",
+  "kind": "assistant",
+  "spec": {
+    "platforms": [
+      "darwin/arm64",
+      "darwin/amd64",
+      "linux/amd64",
+      "windows/amd64"
+    ],
+    "runner": {
+      "command": "./app"
+    },
+    "provider": {
+      "id": "mistral-ai",
+      "name": "Mistral",
+      "icon": "https://cdn.jsdelivr.net/gh/glincker/thesvg@main/public/icons/mistral/default.svg",
+      "official_url": "https://mistral.ai",
+      "config_fields": [
+        "API_KEY"
+      ],
+      "can_fetch_models": true
+    }
+  }
+}
