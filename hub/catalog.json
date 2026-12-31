@@ -52,6 +52,66 @@
                     "checksum": "sha256:702a46055fe6ca67ae90f3dc4803cd5cf86c9734cd2bf702cab27ec4f36a61af"
                 }
             ]
+        },
+        {
+            "id": "whatsapp",
+            "name": "WhatsApp",
+            "kind": "node",
+            "version": "1.0.0",
+            "description": "Send messages to WhatsApp contacts and groups and trigger workflows on incoming messages.",
+            "kind_meta": {
+                "icon": "https://www.svgrepo.com/show/510342/whatsapp.svg",
+                "protocol_version": 1,
+                "tags": [
+                    "Apps",
+                    "Trigger"
+                ],
+                "actions": [
+                    {
+                        "type": "send_message",
+                        "description": "Send a text message to a WhatsApp number"
+                    },
+                    {
+                        "type": "send_group",
+                        "description": "Send a text message to a WhatsApp group"
+                    },
+                    {
+                        "type": "on_message",
+                        "description": "Triggered on incoming WhatsApp messages"
+                    }
+                ]
+            },
+            "repo": {
+                "url": "https://github.com/hengkysteen/ekken-plugins/tree/main/whatsapp",
+                "about": "https://github.com/hengkysteen/ekken-plugins/blob/main/whatsapp/README.md",
+                "author": "hengkysteen"
+            },
+            "artifacts": [
+                {
+                    "os": "darwin",
+                    "arch": "arm64",
+                    "download_url": "https://github.com/hengkysteen/ekken-plugins/releases/download/plugins/whatsapp-darwin-arm64.zip",
+                    "checksum": "sha256:946ff4201ea81d6d590a514424cd4d1d1a56b0c489e839e2af3ada491f116aef"
+                },
+                {
+                    "os": "darwin",
+                    "arch": "amd64",
+                    "download_url": "https://github.com/hengkysteen/ekken-plugins/releases/download/plugins/whatsapp-darwin-amd64.zip",
+                    "checksum": "sha256:83df2ce405eb0e6e88f60d741873175c8ad35935ed24772fcfd1222787042f07"
+                },
+                {
+                    "os": "linux",
+                    "arch": "amd64",
+                    "download_url": "https://github.com/hengkysteen/ekken-plugins/releases/download/plugins/whatsapp-linux-amd64.zip",
+                    "checksum": "sha256:2695d7e817f8fe48d05cebfe1ca0c15f7f8c585d3034e1fa78f385b0e42f5a0c"
+                },
+                {
+                    "os": "windows",
+                    "arch": "amd64",
+                    "download_url": "https://github.com/hengkysteen/ekken-plugins/releases/download/plugins/whatsapp-windows-amd64.zip",
+                    "checksum": "sha256:6fa3f5241f6428677d5a2b5f28b38e4248e28e50b7cd19c3ab1b87be7be35abe"
+                }
+            ]
         }
     ]
 }
